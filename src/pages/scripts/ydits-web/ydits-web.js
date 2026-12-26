@@ -360,7 +360,7 @@ export class YditsWeb extends FirebaseApp {
         }
 
         this.upTime = performance.now();
-        this.startupTime = this.services.datetime.gmt.getTime();
+        this.startupTime = this.services.datetime.utc.getTime();
 
         if (typeof this.#initializeStartFrame === "number") {
             this.#initializeTime = this.upTime - this.#initializeStartFrame;
@@ -586,7 +586,7 @@ export class YditsWeb extends FirebaseApp {
      * @returns {void}
      */
     #updateClock(time) {
-        const isValidTime = time instanceof Datetime && time.gmt instanceof Date;
+        const isValidTime = time instanceof Datetime && time.utc instanceof Date;
 
         const clockText = isValidTime
             ? this.#formatDateTime(time)

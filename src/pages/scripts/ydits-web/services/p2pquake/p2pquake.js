@@ -289,7 +289,7 @@ export class P2pquake extends Service {
                         this.app.services.eew.currentId = DATA.id;
                         this.currentEewId = DATA.id;
 
-                        const NOW_TIME = this.app.services.datetime.gmt.getTime();
+                        const NOW_TIME = this.app.services.datetime.utc.getTime();
                         const ISSUE_TIME = new Date(DATA.issue.time).getTime();
 
                         // EEW発表から3分以下の場合は警報処理をする
@@ -631,7 +631,7 @@ export class P2pquake extends Service {
         this.app.services.eew.currentId = data._id;
         this.currentEewId = data._id;
 
-        const NOW_TIME = this.app.services.datetime.gmt.getTime();
+        const NOW_TIME = this.app.services.datetime.utc.getTime();
         const ISSUE_TIME = new Date(data.issue.time).getTime();
 
         // EEW発表から3分以下の場合は警報処理をする

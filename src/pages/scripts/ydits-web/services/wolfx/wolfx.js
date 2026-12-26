@@ -229,7 +229,7 @@ export class Wolfx extends Service {
     update(data) {
         if (!(data instanceof WolfxJmaEewData)) return;
 
-        const nowTime = this.app.services.datetime.gmt;
+        const nowTime = this.app.services.datetime.utc;
         const isValid = data.isValid(nowTime);
 
         if (isValid) {

@@ -16,6 +16,13 @@ import { YditsWeb } from "../../ydits-web.js";
  * 現在時刻を管理する。
  */
 export class Datetime extends Service {
+    static ntpEndpointUrl = new URL("https://time.yoneyo.com/");
+
+    /**
+     * @type {string | null}
+     */
+    #lastFetchErrorMessage = null;
+
     /**
      * @param {YditsWeb} app
      */
@@ -30,7 +37,7 @@ export class Datetime extends Service {
 
         this.app = app;
 
-        this._gmt = new Date();
+        this._utc = new Date();
     }
 
     /**
@@ -40,20 +47,20 @@ export class Datetime extends Service {
      */
     app;
 
-    get gmt() {
-        if (!this._gmt) {
+    get utc() {
+        if (!this._utc) {
             return new Date();
         }
 
-        return this._gmt;
+        return this._utc;
     }
 
-    get fullYear() { return this.gmt.getFullYear(); }
-    get month() { return this.gmt.getMonth() + 1; }
-    get date() { return this.gmt.getDate(); }
-    get hours() { return this.gmt.getHours(); }
-    get minutes() { return this.gmt.getMinutes(); }
-    get seconds() { return this.gmt.getSeconds(); }
+    get fullYear() { return this.utc.getFullYear(); }
+    get month() { return this.utc.getMonth() + 1; }
+    get date() { return this.utc.getDate(); }
+    get hours() { return this.utc.getHours(); }
+    get minutes() { return this.utc.getMinutes(); }
+    get seconds() { return this.utc.getSeconds(); }
 
     /**
      * 現在時刻を更新する。
@@ -61,9 +68,9 @@ export class Datetime extends Service {
     update() {
         try {
             if (navigator.onLine) {
-                this.fetchGmt();
+                this.fetchUtc();
             } else {
-                this._gmt = new Date();
+                this._utc = new Date();
             }
         } catch (error) {
             this.app.services.debugLogs.add(
@@ -77,24 +84,40 @@ export class Datetime extends Service {
     /**
      * サーバーヘッダーから現在時刻を取得する。
      */
-    fetchGmt() {
-        axios.head(
-            window.location.href,
-            {
-                headers: { 'Cache-Control': 'no-cache' }
-            }
-        )
+    fetchUtc() {
+        fetch(Datetime.ntpEndpointUrl, {
+            method: "HEAD",
+            cache: "no-store",
+        })
             .then((response) => {
-                this._gmt = new Date(response.headers.date);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const date = response.headers.get("Date");
+                const parsed = date ? new Date(date) : null;
+
+                if (!parsed || Number.isNaN(parsed.getTime())) {
+                    throw new Error("The Date response header is missing or not exposed via CORS");
+                }
+
+                this.#lastFetchErrorMessage = null;
+                this._utc = parsed;
             })
             .catch((error) => {
-                this.app.services.debugLogs.add(
-                    "error",
-                    `[${this.name}]`,
-                    `Failed to fetch gmt: ${error}`,
-                );
+                const message = `Failed to fetch time: ${error}`;
 
-                this._gmt = new Date();
+                if (message !== this.#lastFetchErrorMessage) {
+                    this.#lastFetchErrorMessage = message;
+
+                    this.app.services.debugLogs.add(
+                        "error",
+                        `[${this.name}]`,
+                        `Failed to fetch time: ${error}`,
+                    );
+                }
+
+                this._utc = new Date();
             });
     }
 }
