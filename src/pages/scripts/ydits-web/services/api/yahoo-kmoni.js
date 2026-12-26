@@ -309,7 +309,7 @@ export class YahooKmoni extends Service {
      * @returns {string | null}
      */
     makeKmoniDatetime() {
-        let kmoniDatetime = new Date(this.app.services.datetime.gmt);
+        let kmoniDatetime = new Date(this.app.services.datetime.utc);
 
         if (!(kmoniDatetime instanceof Date)) return null;
 

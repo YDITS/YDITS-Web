@@ -404,7 +404,7 @@ export class Eew extends Service {
                     this.arrivalTime = "到達と推測";
                     this.arrivalTimeAboudElement.textContent = "";
                 } else {
-                    let dateNow = this.app.services.datetime.gmt.getTime();
+                    let dateNow = this.app.services.datetime.utc.getTime();
                     let arrivalTime = new Date(area.arrivalTime).getTime();
 
                     this.arrivalTime = (arrivalTime - dateNow) / 1000;
